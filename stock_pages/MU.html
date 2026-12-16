@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MU MU｜MONDE RADAR</title>
+  <style>
+    :root { --bg:#080d1c; --panel:#111827; --panel2:#0f172a; --line:rgba(255,255,255,.12); --gold:#ffd166; --text:#f8fafc; --muted:#94a3b8; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Microsoft JhengHei",Arial,sans-serif; background:radial-gradient(circle at top,#18213a 0,#080d1c 58%); color:var(--text); }
+    .wrap { max-width:1120px; margin:auto; padding:36px 20px 28px; }
+    .brand { text-align:center; margin-bottom:22px; }
+    .brand h1 { margin:0; font-size:42px; letter-spacing:.08em; }
+    .brand p { color:var(--gold); font-weight:800; letter-spacing:.12em; }
+    .nav { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin:18px 0 26px; }
+    .nav a { display:inline-flex; align-items:center; justify-content:center; padding:10px 16px; border-radius:999px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.1); color:#e5e7eb; text-decoration:none; font-weight:700; }
+    .nav a:hover { background:rgba(255,209,102,.18); color:var(--gold); }
+    .hero, .card { background:linear-gradient(180deg,var(--panel),var(--panel2)); border:1px solid var(--line); border-radius:18px; padding:24px; margin:20px 0; line-height:1.8; box-shadow:0 8px 24px rgba(0,0,0,.24); }
+    .hero { background:linear-gradient(135deg,rgba(255,209,102,.18),rgba(56,189,248,.10)); border-radius:24px; }
+    h1 { font-size:clamp(32px,6vw,52px); margin:10px 0; }
+    h2 { color:var(--gold); font-size:22px; margin:0 0 18px; }
+    h3 { color:#e0f2fe; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:18px; }
+    .stock-card { display:block; color:var(--text); text-decoration:none; background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.09); border-radius:16px; padding:16px; }
+    .stock-card:hover { border-color:var(--gold); }
+    .metric { display:flex; justify-content:space-between; gap:18px; border-bottom:1px solid rgba(255,255,255,.08); padding:8px 0; }
+    .metric span:first-child { color:#dbeafe; }
+    .metric span:last-child { color:var(--gold); font-weight:700; text-align:right; }
+    .tag { display:inline-block; margin:4px 6px 4px 0; padding:4px 10px; border-radius:999px; background:rgba(255,209,102,.14); color:var(--gold); border:1px solid rgba(255,209,102,.24); }
+    input { width:100%; padding:14px 16px; border-radius:14px; border:1px solid var(--line); background:#020617; color:var(--text); font-size:18px; }
+    .btn { display:inline-block; margin:8px 8px 0 0; padding:12px 20px; border-radius:999px; background:var(--gold); color:#111; text-decoration:none; font-weight:bold; }
+    .note { color:var(--muted); font-size:14px; }
+    .footer { margin-top:34px; padding:22px; border-top:1px solid rgba(255,255,255,.1); color:var(--muted); text-align:center; font-size:14px; }
+    @media (max-width:760px) { .wrap{padding:24px 14px;} .nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;} .metric{display:block;} .metric span{display:block;text-align:left!important;} }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="brand"><h1>MONDE RADAR</h1><p>孟德雷達</p><div>掌握市場脈動</div></div>
+    <nav class="nav">
+      <a href="../index.html">首頁</a>
+      <a href="../today.html">台股</a>
+      <a href="../us.html">美股</a>
+      <a href="../daytrade.html">當沖</a>
+      <a href="../stock.html">個股評分</a>
+      <a href="../weekly.html">籌碼週報</a>
+      <a href="../weekly_archive.html">歷史週報</a>
+      <a href="../premium.html">Premium</a>
+      <a href="https://t.me/monde_stock" target="_blank" rel="noopener noreferrer">Telegram</a>
+    </nav>
+    <style>
+.pm{border-top:1px solid rgba(255,255,255,.08);padding:9px 0}.pm span{display:block;color:#94a3b8;font-size:14px}
+.pm b{display:block;color:#f8fafc;font-size:18px}.pm small{display:block;color:#94a3b8;font-size:12px;line-height:1.5}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.pbar{height:6px;background:#1d2740;border-radius:4px;margin:2px 0 8px}
+.pbar i{display:block;height:100%;background:#ffd166;border-radius:4px}.price{font-size:34px;font-weight:800}
+.up{color:#ff6b6b}.down{color:#3ecf8e}.badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:6px;margin-left:6px}
+.ok{background:#12382a;color:#3ecf8e}.warn{background:#3a2a00;color:#ffd166}.legend{font-size:12px;color:#94a3b8}
+.legend b{display:inline-block;width:14px;height:3px;margin:0 4px 3px 10px;vertical-align:middle}
+details{border-top:1px solid rgba(255,255,255,.08);padding:9px 0}details p{color:#94a3b8;font-size:14px;margin:6px 0}
+.disc{color:#94a3b8;font-size:13px;white-space:pre-line}svg{width:100%;height:auto}
+</style><section class="hero"><h1>MU MU</h1>
+      <p class="note">股票（US）・價格資料日期 2026-12-16<span class="badge ok">資料正常</span></p>
+      <div><span class="price">801.79</span> <b class="up">+58.53（+7.87%）</b></div><div>出現在：<span class="tag">美股雷達</span></div></section>
+<div class="card"><h2>市場數據（2026-12-16）</h2><div class="pgrid">
+          <div class="pm"><span>成交量</span><b>42,403,404 股</b></div><div class="pm"><span>量比（對 20 日均量）</span><b>1.06 倍</b></div>
+          <div class="pm"><span>開盤／最高／最低</span><b>788.70／811.11／777.70</b></div>
+          <div class="pm"><span>52 週區間</span><b>244.72 – 1,254.61</b><small>距區間高點 -36.09%</small></div>
+        </div></div>
+<div class="card"><h2>近期走勢</h2><svg viewBox="0 0 340 175" role="img" aria-label="近120個交易日收盤價與均線"><path d="M20.0,114.0 L22.5,111.0 L25.0,108.4 L27.6,106.1 L30.1,103.9 L32.6,101.9 L35.1,99.8 L37.6,97.7 L40.2,95.7 L42.7,93.8 L45.2,91.8 L47.7,90.0 L50.3,88.5 L52.8,86.9 L55.3,85.5 L57.8,83.6 L60.3,81.8 L62.9,80.0 L65.4,78.3 L67.9,76.9 L70.4,75.7 L72.9,74.9 L75.5,73.8 L78.0,73.1 L80.5,72.4 L83.0,71.5 L85.5,70.9 L88.1,70.6 L90.6,70.2 L93.1,69.9 L95.6,69.6 L98.2,68.8 L100.7,67.8 L103.2,66.7 L105.7,65.7 L108.2,65.0 L110.8,64.3 L113.3,63.9 L115.8,63.8 L118.3,63.8 L120.8,64.0 L123.4,64.4 L125.9,64.9 L128.4,65.4 L130.9,65.6 L133.4,65.3 L136.0,65.3 L138.5,65.2 L141.0,64.7 L143.5,64.7 L146.1,64.5 L148.6,64.9 L151.1,65.1 L153.6,65.6 L156.1,66.4 L158.7,67.5 L161.2,67.8 L163.7,67.9 L166.2,68.6 L168.7,68.7 L171.3,69.0 L173.8,69.3 L176.3,69.1 L178.8,68.8 L181.3,68.4 L183.9,68.0 L186.4,67.4 L188.9,67.1 L191.4,66.7 L193.9,66.3 L196.5,65.9 L199.0,65.4 L201.5,64.7 L204.0,64.2 L206.6,63.8 L209.1,64.1 L211.6,64.2 L214.1,64.6 L216.6,64.7 L219.2,64.7 L221.7,64.3 L224.2,63.9 L226.7,63.8 L229.2,63.5 L231.8,63.1 L234.3,62.8 L236.8,62.6 L239.3,62.6 L241.8,62.8 L244.4,62.8 L246.9,63.1 L249.4,64.1 L251.9,65.1 L254.5,66.0 L257.0,67.1 L259.5,67.6 L262.0,68.2 L264.5,68.9 L267.1,69.9 L269.6,70.6 L272.1,71.5 L274.6,72.5 L277.1,73.8 L279.7,74.7 L282.2,75.9 L284.7,77.2 L287.2,78.4 L289.7,79.5 L292.3,80.6 L294.8,81.7 L297.3,82.7 L299.8,83.7 L302.4,84.8 L304.9,85.8 L307.4,86.5 L309.9,87.4 L312.4,88.2 L315.0,89.3 L317.5,90.5 L320.0,91.6" fill="none" stroke="#7c8aa5" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M20.0,45.6 L22.5,44.2 L25.0,44.6 L27.6,45.8 L30.1,45.9 L32.6,45.1 L35.1,45.1 L37.6,44.4 L40.2,43.4 L42.7,44.1 L45.2,44.1 L47.7,46.2 L50.3,48.1 L52.8,50.4 L55.3,53.5 L57.8,56.3 L60.3,57.4 L62.9,58.0 L65.4,61.4 L67.9,64.1 L70.4,67.9 L72.9,72.7 L75.5,74.6 L78.0,76.3 L80.5,78.1 L83.0,78.7 L85.5,79.3 L88.1,80.6 L90.6,81.8 L93.1,82.7 L95.6,84.0 L98.2,83.9 L100.7,82.8 L103.2,81.4 L105.7,79.7 L108.2,80.0 L110.8,80.3 L113.3,80.4 L115.8,79.9 L118.3,79.8 L120.8,78.5 L123.4,76.2 L125.9,75.5 L128.4,74.2 L130.9,72.7 L133.4,72.2 L136.0,71.5 L138.5,70.6 L141.0,69.0 L143.5,67.4 L146.1,65.5 L148.6,64.7 L151.1,64.4 L153.6,65.0 L156.1,66.0 L158.7,66.1 L161.2,65.7 L163.7,65.2 L166.2,64.3 L168.7,62.1 L171.3,60.5 L173.8,58.9 L176.3,57.2 L178.8,55.8 L181.3,54.5 L183.9,53.0 L186.4,51.4 L188.9,50.0 L191.4,49.4 L193.9,48.9 L196.5,48.2 L199.0,47.5 L201.5,46.9 L204.0,46.2 L206.6,45.9 L209.1,46.0 L211.6,46.5 L214.1,48.1 L216.6,49.7 L219.2,52.1 L221.7,53.9 L224.2,56.5 L226.7,58.9 L229.2,60.6 L231.8,62.2 L234.3,63.2 L236.8,65.1 L239.3,67.3 L241.8,69.9 L244.4,72.1 L246.9,75.5 L249.4,80.0 L251.9,83.9 L254.5,86.9 L257.0,89.5 L259.5,90.7 L262.0,92.2 L264.5,93.4 L267.1,95.6 L269.6,97.7 L272.1,100.1 L274.6,102.1 L277.1,105.4 L279.7,107.6 L282.2,111.1 L284.7,115.5 L287.2,118.9 L289.7,121.1 L292.3,122.3 L294.8,123.9 L297.3,124.3 L299.8,123.5 L302.4,123.6 L304.9,124.4 L307.4,124.2 L309.9,125.4 L312.4,125.9 L315.0,126.4 L317.5,126.1 L320.0,125.0" fill="none" stroke="#5ab0ff" stroke-width="1.6"/><path d="M20.0,22.1 L22.5,20.0 L25.0,48.3 L27.6,61.5 L30.1,59.4 L32.6,70.1 L35.1,67.7 L37.6,57.7 L40.2,60.6 L42.7,70.4 L45.2,59.7 L47.7,78.0 L50.3,89.9 L52.8,90.9 L55.3,87.1 L57.8,62.6 L60.3,65.2 L62.9,58.1 L65.4,74.2 L67.9,79.0 L70.4,97.5 L72.9,116.4 L75.5,84.9 L78.0,96.9 L80.5,95.4 L83.0,80.7 L85.5,80.6 L88.1,83.3 L90.6,84.3 L93.1,88.1 L95.6,86.4 L98.2,76.4 L100.7,67.5 L103.2,62.4 L105.7,53.1 L108.2,69.6 L110.8,70.4 L113.3,61.8 L115.8,63.5 L118.3,76.6 L120.8,71.4 L123.4,70.1 L125.9,70.8 L128.4,71.4 L130.9,65.4 L133.4,71.3 L136.0,66.0 L138.5,65.5 L141.0,52.0 L143.5,55.7 L146.1,49.4 L148.6,61.1 L151.1,61.6 L153.6,73.5 L156.1,72.6 L158.7,72.9 L161.2,61.0 L163.7,52.1 L166.2,45.6 L168.7,33.5 L171.3,39.1 L173.8,37.1 L176.3,36.7 L178.8,43.3 L181.3,40.7 L183.9,40.7 L186.4,33.2 L188.9,38.4 L191.4,40.9 L193.9,45.2 L196.5,35.4 L199.0,47.5 L201.5,49.1 L204.0,58.4 L206.6,66.7 L209.1,75.7 L211.6,71.7 L214.1,83.9 L216.6,77.9 L219.2,79.9 L221.7,75.8 L224.2,89.1 L226.7,84.2 L229.2,78.1 L231.8,72.3 L234.3,59.7 L236.8,71.0 L239.3,82.6 L241.8,94.4 L244.4,89.4 L246.9,103.4 L249.4,135.6 L251.9,127.8 L254.5,117.8 L257.0,119.7 L259.5,99.6 L262.0,102.6 L264.5,107.3 L267.1,121.1 L269.6,122.6 L272.1,124.3 L274.6,127.7 L277.1,150.0 L279.7,123.7 L282.2,141.8 L284.7,148.4 L287.2,137.8 L289.7,127.7 L292.3,118.1 L294.8,121.0 L297.3,111.3 L299.8,119.2 L302.4,130.6 L304.9,133.6 L307.4,116.4 L309.9,123.2 L312.4,112.3 L315.0,116.3 L317.5,115.4 L320.0,101.8" fill="none" stroke="#ffd166" stroke-width="2.2"/><text x="20" y="170" fill="#94a3b8" font-size="10">2026-06-29</text><text x="320" y="170" fill="#94a3b8" font-size="10" text-anchor="end">2026-12-16</text><text x="322" y="24" fill="#94a3b8" font-size="10" text-anchor="end">1,153.9</text><text x="322" y="154" fill="#94a3b8" font-size="10" text-anchor="end">594.5</text></svg>
+          <div class="legend"><b style="background:#ffd166"></b>收盤價<b style="background:#5ab0ff"></b>MA20<b style="background:#7c8aa5"></b>MA60</div>
+          <div class="pgrid"><div class="pm"><span>近 5 日</span><b>+8.48%</b></div><div class="pm"><span>近 20 日</span><b>+12.54%</b></div><div class="pm"><span>近 60 日</span><b>-26.84%</b></div><div class="pm"><span>近 250 日</span><b>+255.93%</b></div></div></div>
+<div class="card"><h2>雷達評分</h2>
+      <p class="note">系統依公開的技術、籌碼與法人資料計算的分數，用來排序觀察名單，不是買賣建議。</p>
+      <div class="pm"><span>AI 總分</span><b>77 分</b></div><div class="pbar"><i style="width:77%"></i></div>
+      <div class="pgrid"><div class="pm"><span>技術分</span><b>此市場尚未提供此項資料</b></div><div class="pm"><span>籌碼分</span><b>此市場尚未提供此項資料</b></div>
+      <div class="pm"><span>法人分</span><b>此市場尚未提供此項資料</b></div><div class="pm"><span>近 30 日入選雷達</span><b>1 次</b><small>依每日個股評分紀錄統計</small></div></div></div>
+<div class="card"><h2>技術結構</h2><div class="pgrid"><div class="pm"><span>MA20</span><b>701.96</b><small>收盤高於 MA20（乖離 +14.22%）</small></div><div class="pm"><span>MA60</span><b>845.80</b><small>收盤低於 MA60（乖離 -5.20%）</small></div><div class="pm"><span>MA120</span><b>895.10</b><small>收盤低於 MA120（乖離 -10.42%）</small></div><div class="pm"><span>MA240</span><b>729.81</b><small>收盤高於 MA240（乖離 +9.86%）</small></div>
+          <div class="pm"><span>RSI 14</span><b>69.7</b><small>0–100，衡量近 14 日漲跌力道</small></div><div class="pm"><span>近 60 日價格區間</span><b>548.13 – 1,108.55</b><small>歷史價格區間</small></div></div></div>
+<div class="card"><h2>波動與風險指標</h2>
+          <div class="pm"><span>風險安全分</span><b>22.1 分</b><small>分數越高代表近期波動與回撤相對越小</small></div><div class="pbar"><i style="width:22%"></i></div>
+          <div class="pgrid"><div class="pm"><span>ATR 14</span><b>56.95</b><small>約為股價的 7.10%</small></div>
+          <div class="pm"><span>20 日年化波動</span><b>122.0%</b></div>
+          <div class="pm"><span>60 日最大回撤</span><b>45.8%</b></div>
+          <div class="pm"><span>當日跳空</span><b>+6.11%</b></div></div></div>
+<div class="card"><h2>指標怎麼看</h2>
+      <details><summary>均線（MA）</summary><p>過去 N 個交易日收盤價的平均。收盤價在均線之上或之下，只描述目前價格與過去平均的相對位置。</p></details>
+      <details><summary>ATR 平均真實區間</summary><p>衡量每天價格波動的幅度。數值越大，代表價格起伏越劇烈。</p></details>
+      <details><summary>RSI</summary><p>以近 14 日上漲與下跌幅度計算的 0–100 指標，用來描述近期漲跌力道的相對強弱。</p></details>
+      <details><summary>風險安全分</summary><p>綜合 ATR、波動率、最大回撤、均線乖離、量比與跳空計算，用來比較不同股票近期的波動程度。</p></details>
+      <details><summary>雷達評分</summary><p>依技術、籌碼與法人資料加權計算，用於排序，不代表未來表現。</p></details></div>
+<div class="card"><h2>資料狀態</h2>
+      <div class="pm"><span>價格與技術資料</span><b>最新一筆 2026-12-16</b><small>超過 10 天未更新時顯示「歷史資料延遲」並暫停延伸指標</small></div>
+      <div class="pm"><span>雷達評分</span><b>2026-12-16</b></div></div>
+<div class="card"><h2>風險聲明</h2><p class="disc">資料截止：價格 2026-12-16；評分 2026-12-16
+資料來源：yfinance（歷史 K 線）、孟德雷達評分
+本內容為市場資訊整理、技術分析說明與金融教育用途。
+非個別化投資建議，也不是買賣任何商品的建議或邀約。
+不保證獲利，過去走勢不代表未來表現。</p><p class="note">不構成投資建議。</p></div>
+<a class="btn" href="../stock.html">返回個股評分中心</a>
+    <footer class="footer">Version：V1.4 Stock Rating Center｜GitHub Pages｜Copyright：Mengde Radar</footer>
+  </div>
+</body>
+</html>
