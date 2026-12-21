@@ -71,6 +71,7 @@
     .ticket .air{color:var(--muted);font-size:13px}
     .steps{margin:6px 18px 16px;padding:12px 14px 12px 34px;background:rgba(255,209,102,.08);border:1px solid rgba(255,209,102,.16);border-radius:12px;font-size:14px;line-height:1.7}
     .steps b{color:var(--gold)}
+    .planc.empty p{margin:0;padding:16px 18px;line-height:1.7}
     .pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 18px 10px;font-size:14px}
     select{font:600 14px var(--body);padding:7px 10px;border:1px solid rgba(255,255,255,.18);border-radius:10px;background:#0b1224;color:var(--text)}
     .when{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
@@ -148,6 +149,12 @@
   <div id="oj"></div>
   </section>
 
+  <section id="out-sec" hidden>
+  <h2>香港外站四段票</h2>
+  <p class="note" id="out-note"></p>
+  <div id="out"></div>
+  </section>
+
   <section id="cross-sec">
   <h2>三趟：中間再加一個城市（跨城串票）</h2>
   <p class="note">把「當地出發的反向票」夾住另一趟旅行，例如 東京→台北、台北→沖繩、沖繩→台北、台北→東京。</p>
@@ -159,7 +166,7 @@
 
   <div class="foot">
     <p id="src-note">票價載入中…</p>
-    <p>串票每張票都要照順序飛，漏飛前段，後段會被取消；當地出發的票要確認最長停留天數涵蓋兩趟之間。外站票價為「香港經台北轉機」的估算，在台北停留可能加價。票價隨時變動，下單前請以航空公司官網為準。</p>
+    <p>串票每張票都要照順序飛，漏飛前段，後段會被取消；當地出發的票要確認最長停留天數涵蓋兩趟之間。「直飛來回」取台灣出發來回票的最低價，有時會是轉機航班，下單前請確認。票價隨時變動，下單前請以航空公司官網為準。</p>
   </div>
 
     </div>
@@ -171,10 +178,12 @@
   </div>
   <script src="flight_data.js"></script>
   <script>
-const AIR={"China Airlines":"華航","EVA Air":"長榮","STARLUX Airlines":"星宇","Cathay Pacific":"國泰","Scoot":"酷航","Tigerair Taiwan":"台灣虎航","Jetstar":"捷星","Peach Aviation":"樂桃","Thai Lion Air":"泰國獅航","Thai AirAsia":"泰國亞航","Thai Vietjet Air":"泰越捷","Hong Kong Express":"香港快運","AirAsia":"亞洲航空"};
+const AIR={"China Airlines":"華航","EVA Air":"長榮","STARLUX Airlines":"星宇","Cathay Pacific":"國泰","Scoot":"酷航","Tigerair Taiwan":"台灣虎航","Jetstar":"捷星","Peach Aviation":"樂桃","Thai Lion Air":"泰國獅航","Thai AirAsia":"泰國亞航","Thai Vietjet Air":"泰越捷","Hong Kong Express":"香港快運","AirAsia":"亞洲航空","Japan Airlines":"日航","JAL":"日航","ANA":"全日空","Korean Air":"大韓航空","Greater Bay Airlines":"大灣區航空"};
 let Q={},HKG=null,DATA=null;
-const ORDER=["TYO","KIX","FUK","OKA","CTS","SEL","PUS","BKK"];
-const SLUG={TYO:"tokyo",KIX:"osaka",FUK:"fukuoka",OKA:"okinawa",CTS:"sapporo",SEL:"seoul",PUS:"busan",BKK:"bangkok"};
+const ORDER=["TYO","KIX","FUK","OKA","CTS","AOJ","SDJ","SEL","PUS","BKK"];
+const SLUG={TYO:"tokyo",KIX:"osaka",FUK:"fukuoka",OKA:"okinawa",CTS:"sapporo",AOJ:"aomori",SDJ:"sendai",SEL:"seoul",PUS:"busan",BKK:"bangkok"};
+const NAME={TYO:["東京","日本"],KIX:["大阪","日本"],FUK:["福岡","日本"],OKA:["沖繩","日本"],CTS:["札幌","日本"],AOJ:["青森","日本"],SDJ:["仙台","日本"],SEL:["首爾","韓國"],PUS:["釜山","韓國"],BKK:["曼谷","泰國"]};
+const FULL=/China Airlines|EVA Air|STARLUX|JAL|Japan Airlines|ANA|Cathay/;
 const TCOL=["var(--t1)","var(--t2)","var(--t3)","var(--t4)"];
 const NUM=["①","②","③","④"];
 const WD="日一二三四五六";
@@ -183,7 +192,10 @@ let state={dest:"TYO",cab:"low",y:null};
 
 const fmt=n=>"NT$"+n.toLocaleString("en-US");
 const price=(q,c)=>c==="low"?q[0]:q[2];
-const air=(q,c)=>{const a=c==="low"?q[1]:q[3];return AIR[a]||a};
+const air=(q,c)=>{const a=c==="low"?q[1]:q[3];return airName(a)};
+const airName=a=>AIR[a]||String(a||"").split(/ and |, /).map(n=>AIR[n]||n).join("＋");
+const isNum=n=>typeof n==="number";
+const has=(x,ks,c)=>!!x&&[...ks].every(k=>Array.isArray(x[k])&&isNum(price(x[k],c)));
 function iso(s,add){const t=new Date(s+"T00:00:00Z");if(add)t.setUTCDate(t.getUTCDate()+add);return t.toISOString().slice(0,10)}
 function md(s){const t=new Date(s+"T00:00:00Z");return (t.getUTCMonth()+1)+"/"+t.getUTCDate()}
 function d(s){const t=new Date(s+"T00:00:00Z");return {md:md(s),wd:WD[t.getUTCDay()]}}
@@ -215,30 +227,24 @@ function plansFor(code,cab){
   const a1=DATA.trip1[0],a2=DATA.trip1[1],b1=DATA.trip2[0],b2=DATA.trip2[1],m1=DATA.mid[0],m2=DATA.mid[1],h1=DATA.hkg[0],h2=DATA.hkg[1],h1b=iso(a1,-1),h2b=iso(DATA.hkg[1],-1);
   const x=Q[code],X=[code,x.name],T=["TPE","台北"],H=["HKG","香港"];
   const P=[];
+  if(!has(x,"AB",cab))return P;
   P.push({id:"direct",name:"直飛來回 ×2",why:"最單純：兩趟各買一張台灣出發的來回票。",
     total:price(x.A,cab)+price(x.B,cab),
     tickets:[{label:`台北⇄${x.name} 來回（第1趟）`,air:air(x.A,cab),p:price(x.A,cab)},{label:`台北⇄${x.name} 來回（第2趟）`,air:air(x.B,cab),p:price(x.B,cab)}],
     legs:[{date:a1,from:T,to:X,t:0},{date:a2,from:X,to:T,t:0},{date:b1,from:T,to:X,t:1},{date:b2,from:X,to:T,t:1}],
     steps:[`<b>現在</b>先買票①：${md(a1)} 去、${md(a2)} 回`,`票②（${md(b1)} 去、${md(b2)} 回）可以一起買，或每週看雷達等降價`]});
-  P.push({id:"chain",name:"同城串票（反向票）",why:`一張台灣出發的長停留來回，加一張${x.name}出發的反向票，兩張交錯著飛。`,
+  if(has(x,"CD",cab))P.push({id:"chain",name:"同城串票（反向票）",why:`一張台灣出發的長停留來回，加一張${x.name}出發的反向票，兩張交錯著飛。`,
     total:price(x.C,cab)+price(x.D,cab),
     tickets:[{label:`台北⇄${x.name} 長停留來回`,air:air(x.D,cab),p:price(x.D,cab)},{label:`${x.name}⇄台北 反向票（當地出發）`,air:air(x.C,cab),p:price(x.C,cab)}],
     legs:[{date:a1,from:T,to:X,t:0},{date:a2,from:X,to:T,t:1},{date:b1,from:T,to:X,t:1},{date:b2,from:X,to:T,t:0}],
     steps:[`<b>先買</b>票①（台灣出發）：${md(a1)} 台北→${x.name}、${md(b2)} ${x.name}→台北`,`<b>同一天</b>再買票②（${x.name}出發）：${md(a2)} ${x.name}→台北、${md(b1)} 台北→${x.name}`,`買票②前確認最長停留天數涵蓋 ${md(a2)}–${md(b1)}`+(cab==="fsc"?"，兩張最好同一家航空":"")]});
-  if(cab==="fsc"){
-    P.push({id:"out",name:"外站四段票（香港出發）",why:"從香港開票、在台北停留，順便多一趟香港。票價為估算。",
-      total:price(x.O,cab)+price(HKG,cab)+price(x.B,cab),
-      tickets:[{label:"台北⇄香港 接駁來回",air:air(HKG,cab),p:price(HKG,cab)},{label:`香港⇄${x.name} 外站票（經台北停留）`,air:air(x.O,cab),p:price(x.O,cab)},{label:`台北⇄${x.name} 來回（第2趟）`,air:air(x.B,cab),p:price(x.B,cab)}],
-      legs:[{date:h1,from:T,to:H,t:0},{date:h1b,from:H,to:T,t:1,note:"在台灣停留"},{date:a1,from:T,to:X,t:1},{date:a2,from:X,to:T,t:1,note:"在台灣停留"},{date:b1,from:T,to:X,t:2},{date:b2,from:X,to:T,t:2},{date:h2b,from:T,to:H,t:1},{date:h2,from:H,to:T,t:0}],
-      steps:[`先買票①：${md(h1)} 台北→香港、${md(h2)} 香港→台北`,`在華航／長榮官網用「多個城市」開票②：香港→台北(${md(h1b)})、台北→${x.name}(${md(a1)})、${x.name}→台北(${md(a2)})、台北→香港(${md(h2b)})`,`票③：${md(b1)} 去、${md(b2)} 回`]});
-  }
   return P;
 }
 
 function renderDests(){
   const box=document.getElementById("dests");box.replaceChildren();
   ORDER.forEach(c=>{
-    const b=el("button",{type:"button",class:"dest",id:"d-"+SLUG[c],"aria-pressed":String(c===state.dest)},el("span",{class:"code"},c),el("span",{class:"city"},Q[c].name+"・"+Q[c].country));
+    const b=el("button",{type:"button",class:"dest",id:"d-"+SLUG[c],"aria-pressed":String(c===state.dest)},el("span",{class:"code"},c),el("span",{class:"city"},NAME[c][0]+"・"+(has(Q[c],"A",state.cab)?NAME[c][1]:"查無票價")));
     b.addEventListener("click",()=>{state.dest=c;state.y=null;try{history.replaceState(null,"","#"+SLUG[c])}catch(e){location.hash=SLUG[c]}render()});
     box.append(b);
   });
@@ -248,8 +254,9 @@ function render(){
   renderDests();
   document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.cab===state.cab)));
   const c=state.dest,x=Q[c],cab=state.cab,cabName=cab==="low"?"廉航":"全服務";
+  if(!has(x,"A",cab)){renderNoFare(c,cabName);return}
   const all=plansFor(c,cab);
-  const base=all[0].total;
+  const base=all.length?all[0].total:null;
   // 只列出比直飛來回×2 更便宜的組合；都沒有比較便宜就只列直飛
   const cheaper=all.filter(p=>p.id!=="direct"&&p.total<base);
   state.two=cheaper.length>0;
@@ -266,7 +273,8 @@ function render(){
   const diff=base-best.total;
   v.append(el("div",null,el("div",{class:"label"},`去${x.name}・${cabName}・${state.two?"兩趟最省買法":"最省買法"}`),el("div",{class:"plan"},best.name)),
            el("div",{class:"big"},fmt(best.total)),
-           el("div",{class:"vs"},best.id==="single"?`這週一次買兩趟沒有比較便宜，去一趟就好。`:`比直飛來回 ×2（${fmt(base)}）省 ${fmt(diff)}。`));
+           el("div",{class:"vs"},base===null?`第 2 趟這次查無票價，先列第 1 趟。`:best.id==="single"?`這週一次買兩趟沒有比較便宜，去一趟就好。`:`比直飛來回 ×2（${fmt(base)}）省 ${fmt(diff)}。`));
+  if(cab==="low"&&FULL.test(x.A[1]))v.append(el("div",{class:"vs"},`這條航線這次沒有更便宜的廉航，最低價是${airName(x.A[1])}。`));
   document.getElementById("plans-title").textContent=`${state.two?"兩趟":""}去${x.name}怎麼買（${cabName}）`;
   // plans
   const box=document.getElementById("plans");box.replaceChildren();
@@ -282,13 +290,69 @@ function render(){
     box.append(card);
   });
   renderOpenJaw();
+  renderOutstation();
   renderCross();
   renderWhen();
 }
 
+function renderNoFare(c,cabName){
+  state.two=false;
+  const v=document.getElementById("verdict");
+  v.replaceChildren(el("div",null,el("div",{class:"label"},`去${NAME[c][0]}・${cabName}`),el("div",{class:"plan"},"查無票價")),
+    el("div",{class:"vs"},`${DATA.asof_label} 在 Google 航班查不到 ${md(DATA.trip1[0])}–${md(DATA.trip1[1])} 的票價，下次更新會再查。`));
+  document.getElementById("plans-title").textContent=`去${NAME[c][0]}怎麼買（${cabName}）`;
+  document.getElementById("plans").replaceChildren();
+  document.getElementById("cross-sec").hidden=true;
+  renderOpenJaw();renderOutstation();renderWhen();
+}
+
+// 香港外站四段票：香港→台北、台北→X、X→台北、台北→香港 開成同一張票，和台灣出發來回票比。
+// DATA.OS={at,trips:[{legs:[4 個日期],feeder:[去,回],P:[最低,航空,全服務,航空]}],q:{X:[[總價,航空,四段同一家已確認],..]}}
+// 台北⇄香港接駁票全部算進成本；只有總花費比較低、而且四段確認是同一家航空才列出。
+function outstation(c,data){
+  const os=data.OS;
+  if(!os||!os.q||!os.q[c])return null;
+  const r={deals:[],missing:[],unconfirmed:[]};
+  os.trips.forEach((t,i)=>{
+    const q=os.q[c][i]||[],d=((data.Q[c]||{})[i?"B":"A"])||[],p=t.P||[];
+    if(!isNum(q[0])||!isNum(d[2])||!isNum(p[2])){r.missing.push(i);return}
+    const total=q[0]+p[2];
+    if(total>=d[2])return;
+    if(q[2]!==true){r.unconfirmed.push(i);return}
+    r.deals.push({i,t,fare:q[0],air:q[1],feeder:p[2],feederAir:p[3],total,base:d[2],baseAir:d[3],save:d[2]-total});
+  });
+  return r;
+}
+function renderOutstation(){
+  const sec=document.getElementById("out-sec"),box=document.getElementById("out");box.replaceChildren();
+  const c=state.dest,r=outstation(c,DATA);
+  if(!r){sec.hidden=true;return}
+  sec.hidden=false;
+  const name=NAME[c][0],trip=i=>{const t=i?DATA.trip2:DATA.trip1;return `第 ${i+1} 趟（${md(t[0])}–${md(t[1])}）`};
+  if(!r.deals.length){
+    const m=el("div",{class:"planc empty",id:"out-empty"},el("p",null,r.missing.length===2?`這次查無${name}的四段票票價，無法比較。`:`目前沒有比較便宜的組合：去${name}，直接買台灣出發的來回票比較省。`));
+    box.append(m);
+  }
+  if(r.missing.length===1)box.append(el("p",{class:"note"},`${trip(r.missing[0])}查無票價，沒有納入比較。`));
+  r.unconfirmed.forEach(i=>box.append(el("p",{class:"note"},`${trip(i)}有較低的報價，但無法確認四段都是同一家航空，所以沒有列出。`)));
+  const T=["TPE","台北"],H=["HKG","香港"],X=[c,name];
+  r.deals.sort((a,b)=>b.save-a.save).forEach(p=>{
+    const L=p.t.legs,F=p.t.feeder,g=DATA["trip"+(p.i+1)],a=airName(p.air);
+    const card=el("article",{class:"planc",id:"plan-out-"+(p.i+1)});
+    card.append(el("header",null,el("h3",null,trip(p.i)," ",el("span",{class:"pill save"},`省 ${fmt(p.save)}`)),el("span",{class:"total"},fmt(p.total))));
+    card.append(el("p",{class:"why"},`台灣出發來回票（${md(g[0])}–${md(g[1])}・${airName(p.baseAir)}）${fmt(p.base)}，四段票含接駁 ${fmt(p.total)}，差 ${fmt(p.save)}。`));
+    const ul=el("ol",{class:"legs","aria-label":"依飛行順序的航段"});
+    [{date:F[0],from:T,to:H,t:0},{date:L[0],from:H,to:T,t:1},{date:L[1],from:T,to:X,t:1},{date:L[2],from:X,to:T,t:1},{date:L[3],from:T,to:H,t:1},{date:F[1],from:H,to:T,t:0}].forEach(l=>ul.append(legRow(l)));
+    card.append(ul);
+    card.append(ticketList([{label:"台北⇄香港 接駁來回",air:airName(p.feederAir),p:p.feeder},{label:"香港出發四段票",air:`${a}（四段同一家）`,p:p.fare}]));
+    card.append(stepsList([`先確認四段票還有這個價錢：在${a}官網用「多個城市」查 香港→台北(${md(L[0])})、台北→${name}(${md(L[1])})、${name}→台北(${md(L[2])})、台北→香港(${md(L[3])})`,`四段要<b>依序搭乘</b>，漏飛前段，後段會被取消`,`接駁票和四段票是<b>兩張分開的票</b>：行李要在香港領出再重新託運，接駁班機延誤，四段票不會幫你改`,`下單前確認票價規定允許在台北停留，以及最長停留天數`]));
+    box.append(card);
+  });
+}
+
 // 開口票：第1趟去 X、第2趟去 Y（日本城市），拆成兩張多城市票交錯著飛。
 // 資料 DATA.OJ = {"XYD":[最低,航空,全服務,航空], "XYC":[...]}；D=票①(台北→X＋Y→台北)，C=票②(X→台北＋台北→Y)
-const OJCITY=["TYO","KIX","FUK","OKA","CTS"];
+const OJCITY=["TYO","KIX","FUK","OKA","CTS","AOJ","SDJ"];
 function renderOpenJaw(){
   const sec=document.getElementById("oj-sec"),box=document.getElementById("oj");box.replaceChildren();
   const c=state.dest,cab=state.cab,OJ=DATA.OJ||{};
@@ -299,14 +363,14 @@ function renderOpenJaw(){
   OJCITY.forEach(x=>OJCITY.forEach(y=>{
     if(x===y||(x!==c&&y!==c))return;
     const d1=OJ[x+y+"D"],d2=OJ[x+y+"C"];
-    if(!ok(d1)||!ok(d2)||!Q[x]||!Q[y])return;
+    if(!ok(d1)||!ok(d2)||!has(Q[x],"A",cab)||!has(Q[y],"B",cab))return;
     const total=price(d1,cab)+price(d2,cab),base=price(Q[x].A,cab)+price(Q[y].B,cab);
     if(total<base)deals.push({x,y,d1,d2,total,base});
   }));
   if(!deals.length){sec.hidden=true;return}
   sec.hidden=false;
   deals.sort((p,q)=>(q.base-q.total)/q.base-(p.base-p.total)/p.base);
-  document.getElementById("oj-note").textContent=`和${Q[c].name}有關、比直飛來回 ×2 便宜的組合（${cab==="low"?"廉航":"全服務"}），依省下比例排序。`;
+  document.getElementById("oj-note").textContent=`和${NAME[c][0]}有關、比直飛來回 ×2 便宜的組合（${cab==="low"?"廉航":"全服務"}），依省下比例排序。`;
   deals.slice(0,3).forEach((p,i)=>{
     const x=Q[p.x],y=Q[p.y],X=[p.x,x.name],Y=[p.y,y.name],save=p.base-p.total;
     const card=el("article",{class:"planc",id:"plan-oj-"+p.x+p.y});
@@ -323,15 +387,16 @@ function renderOpenJaw(){
 function renderCross(){
   const a1=DATA.trip1[0],a2=DATA.trip1[1],b1=DATA.trip2[0],b2=DATA.trip2[1],m1=DATA.mid[0],m2=DATA.mid[1],h1=DATA.hkg[0],h2=DATA.hkg[1],h1b=iso(a1,-1),h2b=iso(DATA.hkg[1],-1);
   const c=state.dest,x=Q[c],cab=state.cab,X=[c,x.name],T=["TPE","台北"];
-  const others=ORDER.filter(o=>o!==c);
-  if(!state.y||state.y===c) state.y=others.reduce((a,b)=>price(Q[b].M,cab)<price(Q[a].M,cab)?b:a);
+  const others=ORDER.filter(o=>o!==c&&has(Q[o],"M",cab));
+  const sec=document.getElementById("cross-sec");
+  if(!others.length||!has(x,"ABCD",cab)){sec.hidden=true;return}
+  if(!others.includes(state.y)) state.y=others.reduce((a,b)=>price(Q[b].M,cab)<price(Q[a].M,cab)?b:a);
   const y=Q[state.y],Y=[state.y,y.name];
   const box=document.getElementById("cross");box.replaceChildren();
   const card=el("article",{class:"planc",id:"plan-cross"});
   const chain=price(x.D,cab)+price(x.C,cab)+price(y.M,cab);
   const sep=price(x.A,cab)+price(x.B,cab)+price(y.M,cab);
   const d0=sep-chain;
-  const sec=document.getElementById("cross-sec");
   if(d0<=0){sec.hidden=true;return}
   sec.hidden=false;
   card.append(el("header",null,el("h3",null,`${x.name} ＋ ${y.name} ＋ ${x.name}`," ",d0>0?el("span",{class:"pill save"},`比分開買省 ${fmt(d0)}`):el("span",{class:"pill lose"},`比分開買多 ${fmt(-d0)}`)),el("span",{class:"total"},fmt(chain))));
@@ -365,9 +430,10 @@ function renderWhen(){
 document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{state.cab=b.dataset.cab;if(DATA)render()}));
 function fromHash(){const h=(location.hash||"").slice(1);const f=Object.keys(SLUG).find(k=>SLUG[k]===h);if(f){state.dest=f;state.y=null}}
 window.addEventListener("hashchange",()=>{if(!DATA)return;fromHash();render()});
-function applyData(j){DATA=j;Q=j.Q;HKG=j.HKG;
+function applyData(j){DATA=j;j.Q={...(j.part||{}),...j.Q};Q=j.Q;HKG=j.HKG;
   document.getElementById("trips-note").textContent=`第 1 趟 ${md(j.trip1[0])}–${md(j.trip1[1])}、第 2 趟 ${md(j.trip2[0])}–${md(j.trip2[1])}（${j.trip2[1].slice(0,4)} 年）。色塊相同的航段是同一張票。`;
   document.getElementById("src-note").textContent=`票價：Google 航班，${j.asof_label} 查詢，新台幣、1 位成人、經濟艙來回含稅。中間那趟為 ${j.mid[0].replaceAll("-","/")}–${md(j.mid[1])}。廉航價不含托運行李。每週一、三、五自動更新。`;
+  if(j.OS)document.getElementById("out-note").textContent=`把 香港→台北、台北→日本、日本→台北、台北→香港 開成同一張票，和台灣出發的來回票比（全服務航空）。台北⇄香港的接駁票全部算進成本，香港住宿和市區交通沒有算。只列出比較便宜的組合。${j.OS.at} 查價，全部用新台幣報價，沒有換匯。`;
   document.getElementById("hero-date").textContent=`最新票價：${j.asof_label}・每週一、三、五更新`;fromHash();render();}
 if(window.FLIGHT_DATA){applyData(window.FLIGHT_DATA)}else{document.getElementById("verdict").textContent="票價資料載入失敗，請重新整理頁面。"}
 </script>
